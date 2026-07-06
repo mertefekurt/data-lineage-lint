@@ -1,71 +1,46 @@
-# data-lineage-lint
+# Data Lineage Lint
 
-`data-lineage-lint` is a small local CLI that check lightweight data lineage manifests for ownership and freshness gaps.
+<p align="center">
+  <img src="assets/readme-cover.svg" alt="Data Lineage Lint cover" width="100%" />
+</p>
 
-## Why it is useful
+![stack](https://img.shields.io/badge/stack-Python-7c3aed?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-0891b2?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-b45309?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-be185d?style=flat-square)
 
-Data pipelines become risky when consumers do not know owners or freshness expectations. This CLI audits lineage notes before pipelines are promoted.
+Check lightweight data lineage manifests for ownership and freshness gaps.
 
-## Key features
+## The short version
 
-- reads text, JSON, JSONL, or CSV inputs
-- returns Markdown or JSON reports
-- supports severity-based CI exit codes
-- keeps all checks deterministic and offline
-- includes focused rules for this project:
-- `unknown-upstream`: dataset upstream is unknown
-- `missing-freshness`: freshness expectation is missing
-- `pii-without-owner`: PII dataset may lack ownership
+`data-lineage-lint` is intentionally small: feed it a file, get deterministic findings, and decide whether the result should block a merge or just guide cleanup.
 
-## Installation
+## Rule surface
 
-```bash
-python -m pip install -e ".[dev]"
-```
+| Rule | Severity | What it catches |
+| --- | --- | --- |
+| `unknown-upstream` | high | dataset upstream is unknown |
+| `missing-freshness` | medium | freshness expectation is missing |
+| `pii-without-owner` | low | PII dataset may lack ownership |
 
 ## Usage
 
 ```bash
+python -m pip install -e ".[dev]"
 data-lineage-lint examples/sample.txt
-data-lineage-lint examples/sample.txt --json
-data-lineage-lint path/to/input.txt --fail-on medium --out report.md
-python -m data_lineage_lint --help
+data-lineage-lint examples/sample.txt --json --fail-on medium
 ```
 
-Example input:
+## Useful defaults
 
-```text
-dataset customer_features upstream: unknown owner: none freshness: missing pii: yes
-```
+| Option | Reason |
+| --- | --- |
+| `--json` | machine-readable output for scripts |
+| `--fail-on medium` | stricter CI gate when warnings matter |
+| `--format auto` | let the reader detect text, CSV, JSON, or JSONL |
 
-## CLI options
-
-```text
-data-lineage-lint INPUT [--format auto|text|jsonl|csv|json] [--json]
-             [--fail-on low|medium|high] [--out PATH]
-```
-
-`INPUT` is any data lineage manifest text or CSV. The tool exits with code `2` when findings meet the selected
-threshold, which makes it easy to use in GitHub Actions or release checks.
-
-## Workflow
-
-```mermaid
-flowchart LR
-    A[input file] --> B[format reader]
-    B --> C[project-specific rules]
-    C --> D[risk score]
-    D --> E[Markdown or JSON report]
-```
-
-## Tests
+## Local checks
 
 ```bash
+python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m data_lineage_lint --help
 ```
-
-## License
-
-MIT
